@@ -6,8 +6,10 @@ This document specifically covers the architecture, technologies, and design phi
 
 **Location**: `frontend/`
 **Core Technologies**:
-- **Next.js 14+ (App Router)**: The core React framework. We utilize the `src/app/` directory for routing.
-- **Tailwind CSS v4**: Utility-first CSS framework for rapid styling.
+- **Next.js 16 (App Router + Turbopack)**: The core React framework. We utilize the `src/app/` directory for routing.
+- **Tailwind CSS v4**: Utility-first CSS framework for rapid, responsive styling across viewports.
+- **Three.js (`HeroThreeCanvas.tsx`)**: Interactive 3D metallic tile field in the hero section using `MeshPhysicalMaterial` (clearcoat + metallic reflections) and a 3-stop shiny metallic red palette (`#4D0008` Dark Base, `#E6001E` Vibrant Red, `#FFD6DA` Bright Glint) driven by cursor movement.
+- **GSAP + ScrollTrigger & Lenis**: Smooth scrolling and scroll-driven reveal choreography.
 - **Framer Motion**: An animation library for React used to create cinematic, fluid micro-interactions.
 - **TypeScript**: Ensures type safety across all React components and API fetching logic.
 
@@ -24,7 +26,11 @@ We abandoned the traditional "dashboard" look and engineered an **Avant-Garde Ci
 ## 3. Core Pages & Components
 
 ### `frontend/src/app/page.tsx` (The Hero Landing)
-This is the entry point. It utilizes a massive, overlapping typographical layout that breaks traditional web grids. It features a scrolling chartreuse ticker tape at the bottom and floating, frosted-glass data panels (`backdrop-blur-md`) that asynchronously load in.
+This is the entry point. It combines a responsive editorial layout with `HeroThreeCanvas.tsx` (an interactive 3D metallic red tile grid that lifts and reflects along a kite/pyramid cursor field), a responsive `Navbar.tsx` with mobile navigation, and floating metric panels (`backdrop-blur-md`).
+
+### Brand & Accessibility Assets
+- `src/app/icon.svg`, `src/app/favicon.ico`, `src/app/apple-icon.png`, and `src/app/manifest.webmanifest` provide full brand and PWA icon coverage.
+- `tests/ui-a11y.test.mjs` (`npm test`) verifies route rendering, semantic landmarks, form label bindings, reduced-motion CSS rules, and brand asset delivery.
 
 ### `frontend/src/app/dashboard/page.tsx` (The Cinematic Ledger)
 This replaces the standard "Data Table". 

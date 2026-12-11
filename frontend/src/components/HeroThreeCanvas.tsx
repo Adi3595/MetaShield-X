@@ -41,17 +41,17 @@ export function HeroThreeCanvas() {
     );
     camera.position.set(0, 0, camZ);
 
-    // Pure saturated red lighting (zero white/pink washout, crisp hot metallic red)
-    const ambient = new THREE.AmbientLight(0x550004, 0.95);
+    // 3-stop metallic red lighting: #4D0008 depth, #E6001E main shine, #FFD6DA sharp bevel glint
+    const ambient = new THREE.AmbientLight(0x4d0008, 0.75);
     scene.add(ambient);
 
-    const keyLightA = new THREE.DirectionalLight(0xff080c, 1.45);
-    keyLightA.position.set(6, 8, 7);
+    const keyLightA = new THREE.DirectionalLight(0xe6001e, 1.55);
+    keyLightA.position.set(4, 6, 9);
     scene.add(keyLightA);
 
-    const keyLightB = new THREE.DirectionalLight(0xb80008, 1.05);
-    keyLightB.position.set(-6, -5, 7);
-    scene.add(keyLightB);
+    const glintLight = new THREE.DirectionalLight(0xffd6da, 0.95);
+    glintLight.position.set(-5, 6, 6);
+    scene.add(glintLight);
 
     // 3D depth pitch only (no XY plane rotation: rotation.z = 0)
     const gridGroup = new THREE.Group();
@@ -70,12 +70,15 @@ export function HeroThreeCanvas() {
     const rows = Math.min(36, Math.max(12, Math.ceil((vHeight * 1.3) / tilePitch) + 4));
     const count = cols * rows;
 
-    // Hot metallic red finish without white clearcoat washout
+    // Glossy clearcoat metallic red finish for sharp #FFD6DA reflection lines
     const tileGeo = new THREE.BoxGeometry(0.418, 0.418, 0.14);
-    const tileMat = new THREE.MeshStandardMaterial({
+    const tileMat = new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
-      roughness: 0.28,
-      metalness: 0.72,
+      roughness: 0.16,
+      metalness: 0.9,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.08,
+      reflectivity: 1.0,
     });
     const tileMesh = new THREE.InstancedMesh(tileGeo, tileMat, count);
     gridGroup.add(tileMesh);
@@ -85,9 +88,11 @@ export function HeroThreeCanvas() {
     const energy = new Float32Array(count);
     const dummy = new THREE.Object3D();
 
-    // Dark #080808 resting -> pure hot metallic red (#FF0C14)
+    // 3-stop shiny red palette
     const baseColor = new THREE.Color(0x080808);
-    const hotMetallicRed = new THREE.Color(0xff0c14);
+    const darkBaseRed = new THREE.Color(0x4d0008);
+    const vibrantRed = new THREE.Color(0xe6001e);
+    const brightGlint = new THREE.Color(0xffd6da);
     const tempColor = new THREE.Color();
 
     const startX = -((cols - 1) * tilePitch) / 2;
@@ -236,9 +241,14 @@ export function HeroThreeCanvas() {
               dummy.updateMatrix();
               tileMesh.setMatrixAt(i, dummy.matrix);
 
-              // Uniform hot metallic red across lifted kite tiles
-              const colorFill = Math.min(1, e * 2.1);
-              tempColor.copy(baseColor).lerp(hotMetallicRed, colorFill);
+              // 3-stop shiny metallic red: #4D0008 depth -> #E6001E main shine -> #FFD6DA glint
+              if (e < 0.3) {
+                tempColor.copy(baseColor).lerp(darkBaseRed, e / 0.3);
+              } else if (e < 0.85) {
+                tempColor.copy(darkBaseRed).lerp(vibrantRed, (e - 0.3) / 0.55);
+              } else {
+                tempColor.copy(vibrantRed).lerp(brightGlint, ((e - 0.85) / 0.15) * 0.35);
+              }
               tileMesh.setColorAt(i, tempColor);
             }
           }
