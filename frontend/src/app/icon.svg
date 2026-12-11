@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <rect width="64" height="64" rx="12" fill="#111111"/>
+  <rect x="2" y="2" width="60" height="60" rx="10" stroke="#2A2A2A" stroke-width="1.5"/>
+  <!-- Outer Angular Kite / Shield Frame -->
+  <polygon points="32,7 54,23 32,57 10,23" fill="#161616" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="miter"/>
+  <!-- Diagonal #B7410E Ember Rift Beam -->
+  <polygon points="37,10 43,14 27,51 23,46" fill="#B7410E" opacity="0.9"/>
+  <!-- Inner Geometric MX Monogram -->
+  <path d="M18 33V22L25 29L32 22V33" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M36 22L45 33M45 22L36 33" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="square"/>
+  <!-- Chartreuse Apex Precision Dot -->
+  <circle cx="32" cy="13" r="2.5" fill="#D4FF00"/>
+</svg>

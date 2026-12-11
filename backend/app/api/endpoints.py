@@ -1,71 +1,55 @@
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.ext.asyncio import AsyncSession
-from typing import List
+from typing import Any, Dict, List
+from fastapi import APIRouter, HTTPException, Query, status
 
-from app.core.database import get_db
-from app.schemas.schemas import SecurityEventCreate, SecurityEventResponse
-from app.models.domain import SecurityEvent, EventStatus
-from app.ml.bayesian import BayesianFewShotEngine
-from app.ml.novelty import NoveltyDetector
-import random
-import time
-import math
+from app.ml.service import MetaShieldService
+from app.schemas.schemas import SecurityEventCreate
 
 router = APIRouter()
+service = MetaShieldService()
 
-# Instantiate ML components
-bayesian_engine = BayesianFewShotEngine()
-novelty_detector = NoveltyDetector(threshold=0.7)
 
-@router.post("/events", response_model=SecurityEventResponse, status_code=status.HTTP_201_CREATED)
-async def create_event(event: SecurityEventCreate, db: AsyncSession = Depends(get_db)):
-    # 1. Feature extraction (skipped for demo, using placeholders)
-    
-    # 1. Feature extraction
-    # Hashing the incoming telemetry to generate a pseudo-real 64-dim embedding
-    import hashlib
-    raw_string = f"{event.source_ip}:{event.destination_ip}:{event.protocol}:{event.bytes_transferred}:{event.packet_count}"
-    hash_digest = hashlib.sha256(raw_string.encode()).digest()
-    features = [float(b) / 255.0 * 10.0 - 5.0 for b in hash_digest]
-    # pad to 64 if needed
-    features = (features * 2)[:64]
+@router.post("/events", status_code=status.HTTP_201_CREATED)
+async def create_event(event: SecurityEventCreate) -> Dict[str, Any]:
+    status_code, resp = service.ingest_event(event.model_dump())
+    if status_code != 201:
+        raise HTTPException(status_code=status_code, detail=resp.get("error", "Invalid event"))
+    return resp
 
-    
-    # 2. Bayesian prediction
-    pred_idx, max_prob, min_dist = bayesian_engine.forward(features)
-    predicted_class = bayesian_engine.get_class_name(pred_idx)
-    
-    # 3. Novelty Detection
-    # Mocking minimum distance to prototypes for demo
-    # min_dist calculated by bayesian engine
-    entropy = -math.log(max_prob + 1e-8) if max_prob > 0 else 10.0
-    
-    novelty_score = novelty_detector.compute_novelty_score(min_dist, entropy)
-    is_novel = novelty_detector.is_novel(novelty_score)
-    
-    if is_novel:
-        event_status = EventStatus.UNKNOWN
-        predicted_class = None
-        risk_score = "CRITICAL"
-    else:
-        event_status = EventStatus.KNOWN
-        risk_score = "HIGH" if max_prob > 0.8 else "MEDIUM"
-        
-    db_event = SecurityEvent(
-        **event.model_dump(),
-        predicted_class=predicted_class,
-        confidence=max_prob,
-        novelty_score=novelty_score,
-        risk_score=risk_score,
-        status=event_status
-    )
-    
-    db.add(db_event)
-    await db.commit()
-    await db.refresh(db_event)
-    return db_event
 
-@router.get("/events", response_model=List[SecurityEventResponse])
-async def get_events(skip: int = 0, limit: int = 100, db: AsyncSession = Depends(get_db)):
-    # Simple query placeholder
-    return []
+@router.get("/events")
+async def get_events() -> List[Dict[str, Any]]:
+    return service.list_events()
+
+
+@router.get("/events/{event_id}")
+async def get_event(event_id: str) -> Dict[str, Any]:
+    match = service.get_event(event_id)
+    if not match:
+        raise HTTPException(status_code=404, detail="Event not found")
+    return match
+
+
+@router.get("/metrics")
+async def get_metrics() -> Dict[str, Any]:
+    return service.get_metrics()
+
+
+@router.get("/models/evaluate")
+async def evaluate_models(
+    variance: bool = Query(True),
+    novelty: bool = Query(True),
+) -> Dict[str, Any]:
+    return service.evaluate_models(use_variance=variance, use_novelty=novelty)
+
+
+@router.get("/fewshot/catalog")
+async def get_fewshot_catalog() -> List[Dict[str, Any]]:
+    return service.get_fewshot_catalog()
+
+
+@router.post("/adapt")
+async def adapt_prototypes(payload: Dict[str, Any]) -> Dict[str, Any]:
+    status_code, resp = service.adapt_prototypes(payload)
+    if status_code != 200:
+        raise HTTPException(status_code=status_code, detail=resp.get("error", "Adaptation failed"))
+    return resp
