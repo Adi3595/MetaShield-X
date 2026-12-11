@@ -249,6 +249,16 @@ def evaluate_ablation(
     for cls in CLASSES:
         for _ in range(25):
             tel = generate_class_telemetry(cls, rng)
+            # Apply realistic network jitter/shift so evaluation does not overfit
+            # to the exact clean synthetic training distribution.
+            tel = dict(tel)
+            tel["packet_count"] = max(1, int(tel["packet_count"] * rng.uniform(0.65, 1.45)))
+            tel["bytes_transferred"] = max(40, int(tel["bytes_transferred"] * rng.uniform(0.6, 1.5)))
+            tel["duration"] = max(0.01, round(tel["duration"] * rng.uniform(0.6, 1.6), 4))
+            if "ttl" in tel:
+                tel["ttl"] = max(1, min(255, int(tel["ttl"] + rng.randint(-12, 12))))
+            if rng.random() < 0.15:
+                tel["dest_port"] = rng.choice([80, 443, 8080, 8443, 53, 22, 3306])
             vec = encoder.encode(tel)
             t0 = time.perf_counter()
             res = engine.forward_detailed(vec, use_variance=use_variance)

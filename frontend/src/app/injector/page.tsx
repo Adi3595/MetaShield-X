@@ -444,7 +444,7 @@ export default function AttackInjector() {
                 <input
                   id="inj-dur"
                   type="number"
-                  step="0.1"
+                  step="any"
                   min={0.001}
                   value={duration}
                   onChange={(e) => setDuration(e.target.value)}
