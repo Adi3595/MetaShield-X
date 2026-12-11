@@ -33,7 +33,7 @@ The platform is strictly divided into two primary services to ensure maximum sca
 **Location:** The `frontend/` directory, specifically `src/app/*`.
 
 **Technologies Used:**
-- **Next.js 14+ (React 18)**: The foundational React framework utilizing the new App Router architecture for server-side rendering and static generation.
+- **Next.js 16 (React 19, App Router + Turbopack)**: The foundational React framework utilizing the App Router architecture for server-side rendering and static generation.
 - **Tailwind CSS v4**: A utility-first CSS framework for rapid, highly custom UI development.
 - **Framer Motion**: A production-ready motion library for React to handle complex, cinematic animations.
 - **Lucide React**: For scalable vector iconography.
@@ -112,12 +112,12 @@ python server.py
 Navigate to the frontend directory and start the Next.js development server.
 ```bash
 cd frontend
-npx next dev -p 3002
+npm run dev
 ```
-*The Turbopack engine will compile the React components and serve the UI on port 3002.*
+*The Turbopack engine will compile the React components and serve the UI on port 3000.*
 
 ### Step 3: Monitor Live Telemetry
-Open a web browser and navigate to `http://localhost:3002/dashboard`.
+Open a web browser and navigate to `http://localhost:3000/dashboard`.
 The frontend will immediately establish a polling connection (or WebSocket in production) to the backend. You will see the cinematic ledger come alive, parsing the live stream of events.
 - **White/Gray entries** denote normal traffic.
 - **Chartreuse/Orange entries** denote recognized high-risk threats.
