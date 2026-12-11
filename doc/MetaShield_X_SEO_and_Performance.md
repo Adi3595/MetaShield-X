@@ -5,7 +5,7 @@ While MetaShield-X is an internal security platform, ensuring high performance, 
 ## 1. Search Engine Optimization (SEO)
 
 ### Next.js Native Metadata API
-Instead of relying on clunky third-party packages (like `react-helmet`), we utilized the native Next.js 14 Metadata API located in `src/app/layout.tsx`.
+Instead of relying on clunky third-party packages (like `react-helmet`), we utilized the native Next.js 16 Metadata API located in `src/app/layout.tsx`.
 - **Implementation**: 
   ```typescript
   export const metadata: Metadata = {

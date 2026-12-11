@@ -7,7 +7,7 @@ As an advanced cybersecurity platform, MetaShield-X must not only detect threats
 ### Cross-Origin Resource Sharing (CORS)
 The FastAPI backend is protected by a strict CORS configuration middleware.
 - **Why it matters**: By default, web browsers block frontend code from calling an API on a different domain or port. Without CORS, a malicious third-party website could try to send forged data to our API.
-- **Implementation**: The backend explicitly only allows `POST` requests to the `/api/v1/events` endpoint from authorized origins (in development, this is strictly bound to `http://localhost:3002`).
+- **Implementation**: The backend explicitly only allows authorized origins (in development, `http://localhost:3000`).
 
 ### Asynchronous Non-Blocking I/O
 - **DDoS Mitigation**: Traditional synchronous Python frameworks (like Django or Flask) block the main thread while processing a request. During a volumetric DDoS attack, the server threads exhaust immediately, crashing the application.
